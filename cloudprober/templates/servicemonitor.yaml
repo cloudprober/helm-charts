@@ -13,4 +13,7 @@ spec:
   endpoints:
   - interval: {{ .Values.serviceMonitor.interval }}
     path: /metrics
+  {{- if .Values.serviceMonitor.scrapeNativeHistograms }}
+  scrapeNativeHistograms: true
+  {{- end }}
 {{- end }}
