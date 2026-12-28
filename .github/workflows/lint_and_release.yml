@@ -70,7 +70,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |-
-          title=$(printf '%s\n' "$COMMIT_MESSAGE" | head -1)
+          title=${COMMIT_MESSAGE%%$'\n'*}
           if [[ "$EVENT_NAME" == "push" && "$title" == *"[no release]"* ]]; then
             echo ">> Commit title has [no release], skipping"
             echo "release=false" >> $GITHUB_OUTPUT
@@ -117,7 +117,7 @@ jobs:
 
           # A re-run of a release that already tagged this commit reuses its
           # tag, and publishes only what's missing.
-          existing=$(git tag --points-at HEAD | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          existing=$(git tag --points-at HEAD | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
           if [[ -n "$existing" ]]; then
             echo ">> HEAD is already tagged $existing, publishing anything missing"
             echo "release=true" >> $GITHUB_OUTPUT
@@ -126,7 +126,7 @@ jobs:
             exit 0
           fi
 
-          lastTag=$(git tag --list '[0-9]*.[0-9]*.[0-9]*' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          lastTag=$(git tag --list '[0-9]*.[0-9]*.[0-9]*' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
           echo ">> Last release: ${lastTag:-none}"
           # Only changes to what the chart ships count; CI values and the
           # helm test hook don't affect installs.
@@ -137,7 +137,7 @@ jobs:
             exit 0
           fi
 
-          lastPatch=$(git tag --list "$line.*" | grep -E "^${line//./\\.}\.[0-9]+$" | sed "s/^$line\.//" | sort -n | tail -1)
+          lastPatch=$(git tag --list "$line.*" | grep -E "^${line//./\\.}\.[0-9]+$" | sed "s/^$line\.//" | sort -n | tail -1 || true)
           newVersion="$line.$(( ${lastPatch:--1} + 1 ))"
           echo ">> New version: $newVersion"
           echo "release=true" >> $GITHUB_OUTPUT
