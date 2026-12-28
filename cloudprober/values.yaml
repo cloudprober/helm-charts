@@ -226,6 +226,10 @@ service:
 serviceMonitor:
   enabled: true
   interval: 1m
+  # Enable or disable scraping of native histograms (requires Prometheus Operator >= v0.88.0
+  # and Prometheus >= v3.8.0). When null (default), the field is omitted so the
+  # Prometheus-level default applies and older CRDs remain compatible.
+  scrapeNativeHistograms: null
 
 ingress:
   enabled: false
