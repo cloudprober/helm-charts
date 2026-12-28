@@ -201,3 +201,14 @@ jobs:
           else
             helm push repo/packages/cloudprober-${CHART_VERSION}.tgz oci://ghcr.io/cloudprober/charts
           fi
+
+      - name: Create GitHub release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |-
+          if gh release view "$CHART_VERSION" >/dev/null 2>&1; then
+            echo ">> GitHub release $CHART_VERSION already exists, skipping"
+          else
+            gh release create "$CHART_VERSION" --title "$CHART_VERSION" --generate-notes --verify-tag
+          fi
